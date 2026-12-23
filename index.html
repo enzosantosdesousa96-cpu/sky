@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sky Mensageiro</title>
+  <style>
+    body{font-family:'Segoe UI',Arial,sans-serif;background:#d9eeff;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;overflow:hidden}
+    .tela-login{width:400px;background:linear-gradient(180deg,#00aff0 0%,#008ec4 100%);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:32px 30px;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center}
+    .caixa-form-login{width:100%;background:#fff;border-radius:10px;padding:22px;margin-top:18px;box-sizing:border-box;color:#333;text-align:left}
+    .caixa-form-login label{display:block;font-size:13px;font-weight:600;color:#444;margin-bottom:5px}
+    .caixa-form-login input{width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid #bbb;border-radius:6px;box-sizing:border-box;font-size:14px;outline:none}
+    .caixa-form-login input:focus{border-color:#00aff0}
+    .btn-entrar-sky{width:100%;padding:11px;background:#7fba00;color:#fff;border:none;border-radius:20px;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px}
+    .btn-entrar-sky:hover{background:#6da100}
+    .link-alternar-login{margin-top:15px;text-align:center;font-size:13px;color:#0078b8;cursor:pointer;text-decoration:underline}
+    .erro-login{color:#e81123;font-size:13px;margin-bottom:10px;display:none;font-weight:600}
+    .app-sky{display:none;flex-direction:column;width:880px;height:600px;background:#fff;border-radius:12px;box-shadow:0 8px 25px rgba(0,0,0,.2);overflow:hidden}
+    .app-sky.logado{display:flex}
+    .barra-menu-windows{background:#f0f4f8;border-bottom:1px solid #cfdbe6;display:flex;padding:2px 8px;font-size:13px;color:#222;user-select:none;position:relative}
+    .item-menu-win{padding:4px 10px;cursor:pointer;border-radius:3px;position:relative}
+    .item-menu-win:hover,.item-menu-win.aberto{background:#cce8f9;color:#0067b8}
+    .dropdown-win{display:none;position:absolute;top:26px;left:0;width:210px;background:#fff;border:1px solid #b5c6d6;box-shadow:0 4px 12px rgba(0,0,0,.18);z-index:500;padding:4px 0}
+    .item-menu-win.aberto .dropdown-win{display:block}
+    .opcao-win{padding:7px 14px;font-size:13px;color:#222;cursor:pointer}
+    .opcao-win:hover{background:#00aff0;color:#fff}
+    .divisor-win{border-top:1px solid #e0e6ec;margin:4px 0}
+    .corpo-sky{flex:1;display:flex;overflow:hidden}
+    .barra-lateral{width:280px;background:#f3f9fd;border-right:1px solid #d0e4f2;display:flex;flex-direction:column;position:relative}
+    .topo-marca-sky{background:#00aff0;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+    .marca-esquerda{display:flex;align-items:center;gap:8px;color:#fff;font-weight:900;font-size:20px}
+    .botoes-teste-topo{display:flex;gap:5px}
+    .btn-simular{background:rgba(255,255,255,.25);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:12px;padding:4px 8px;font-size:11px;cursor:pointer;font-weight:700}
+    .btn-simular:hover{background:rgba(255,255,255,.45)}
+    .perfil-usuario{background:#e6f4fc;padding:14px 15px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #d0e4f2;cursor:pointer;user-select:none}
+    .perfil-usuario:hover{background:#dceefa}
+    .avatar-container{position:relative;width:48px;height:48px;background:#b7dce8;border-radius:50%;display:flex;justify-content:center;align-items:center;flex-shrink:0}
+    .bolinha-status{position:absolute;bottom:0;right:0;width:16px;height:16px;border:2px solid #fff;border-radius:50%;display:flex;justify-content:center;align-items:center;box-sizing:border-box}
+    .info-perfil h4{margin:0;font-size:16px;color:#222;font-weight:600}
+    .info-perfil span{font-size:13px;color:#555}
+    .menu-status{display:none;position:absolute;top:125px;left:55px;width:190px;background:#fff;border:1px solid #ccc;box-shadow:0 4px 12px rgba(0,0,0,.18);z-index:100;padding:4px 0}
+    .menu-status.aberto{display:block}
+    .opcao-status{padding:8px 14px;display:flex;align-items:center;gap:10px;font-size:14px;color:#222;cursor:pointer}
+    .opcao-status:hover{background:#e6f4fc}
+    .opcao-status.selecionado{color:#aaa}
+    .icone-mini{width:15px;height:15px;border-radius:50%;display:flex;justify-content:center;align-items:center;box-sizing:border-box}
+    .caixa-busca{display:flex;align-items:center;padding:10px 14px;background:#fff;border-bottom:2px solid #00aff0;gap:8px}
+    .caixa-busca input{border:none;outline:none;width:100%;font-size:14px;color:#333}
+    .lista-amigos{flex:1;overflow-y:auto}
+    .resultado-busca{padding:14px 15px;color:#444;font-size:14px}
+    .card-encontrado{background:#e1f3fc;padding:10px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cce6f5}
+    .btn-add-pequeno{background:#00aff0;color:#fff;border:none;padding:5px 12px;border-radius:14px;cursor:pointer;font-size:12px;font-weight:700}
+    .amigo{padding:12px 15px;display:flex;align-items:center;gap:12px;cursor:pointer;border-bottom:1px solid #e4eff7;position:relative}
+    .amigo:hover,.amigo.ativo{background:#cde8f9}
+    .avatar-contato-mini{position:relative;width:38px;height:38px;background:#b7dce8;border-radius:50%;display:flex;justify-content:center;align-items:center;flex-shrink:0}
+    .check-mini{position:absolute;bottom:-1px;right:-1px;width:13px;height:13px;background:#7fba00;border:2px solid #fff;border-radius:50%;display:flex;justify-content:center;align-items:center}
+    .texto-contato{flex:1;overflow:hidden}
+    .texto-contato strong{display:block;font-size:14px;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .texto-contato small{display:block;font-size:12px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .gancho-lado-contato{display:none;align-items:center;justify-content:center;flex-shrink:0}
+    .gancho-lado-contato.ativo{display:flex}
+    @keyframes virarGanchoBaixo{0%{transform:rotate(0deg) scale(1.2)}60%{transform:rotate(150deg) scale(1.1)}100%{transform:rotate(135deg) scale(1)}}
+    .gancho-lado-contato.ativo svg,.gancho-lado-contato.ativo span{animation:virarGanchoBaixo .45s ease-out forwards}
+    .area-chat{flex:1;display:flex;flex-direction:column;position:relative}
+    .topo-chat{background:#fff;padding:14px 20px;border-bottom:1px solid #e0e0e0;display:flex;justify-content:space-between;align-items:center}
+    .info-topo-contato h3{margin:0;font-size:18px;color:#222}
+    .info-topo-contato p{margin:2px 0 0;font-size:12px;color:#666}
+    .btn-chamada{width:44px;height:44px;border-radius:50%;border:none;background:#0078b8;color:#fff;cursor:pointer;display:none;justify-content:center;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:background-color .3s ease,transform .2s ease}
+    .btn-chamada:hover{background:#005f94;transform:scale(1.05)}
+    .btn-chamada svg{transition:transform .38s cubic-bezier(.34,1.56,.64,1);transform:rotate(0deg)}
+    .btn-chamada.em-ligacao{background:#e81123}
+    .btn-chamada.em-ligacao:hover{background:#c50f1f}
+    .btn-chamada.em-ligacao svg{transform:rotate(135deg)}
+    .painel-chamada{display:none;background:linear-gradient(180deg,#16222f 0%,#1e3144 100%);color:#fff;padding:20px;text-align:center;border-bottom:2px solid #00aff0}
+    .painel-chamada.ativa{display:block}
+    .visual-p2p{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px}
+    .no-p2p{width:44px;height:44px;border-radius:50%;background:rgba(0,175,240,.25);border:2px solid #00aff0;display:flex;align-items:center;justify-content:center}
+    .pontos-p2p{display:flex;gap:6px}
+    .ponto-rede{width:8px;height:8px;border-radius:50%;background:#00aff0;animation:piscarP2P 1s infinite alternate}
+    .ponto-rede:nth-child(2){animation-delay:.25s}
+    .ponto-rede:nth-child(3){animation-delay:.5s}
+    .ponto-rede.conectado{background:#7fba00;animation:none}
+    @keyframes piscarP2P{from{opacity:.25;transform:scale(.85)}to{opacity:1;transform:scale(1.2)}}
+    .selo-p2p{display:inline-block;font-size:11px;font-weight:700;padding:2px 10px;border-radius:10px;background:rgba(0,175,240,.2);border:1px solid #00aff0;color:#7fdbff;margin-bottom:6px}
+    .selo-p2p.ok{background:rgba(127,186,0,.25);border-color:#7fba00;color:#b8f238}
+    #mensagens{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;background:#fff}
+    .tela-inicial{margin:auto;text-align:center;color:#666}
+    .registro-chamada{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#333;padding:6px 10px}
+    .registro-chamada-esq{display:flex;align-items:center;gap:10px}
+    .balao-eu{background:#00aff0;color:#fff;padding:10px 15px;border-radius:15px 15px 2px 15px;align-self:flex-end;max-width:70%;word-wrap:break-word}
+    .balao-amigo{background:#eaf5fc;color:#222;border:1px solid #cbe4f5;padding:10px 15px;border-radius:15px 15px 15px 2px;align-self:flex-start;max-width:70%;word-wrap:break-word}
+    .balao-amigo small{display:block;font-size:11px;color:#0078b8;font-weight:700;margin-bottom:3px}
+    .indicador-digitando{font-size:12px;color:#008ec4;font-style:italic;padding:0 20px 6px;display:none}
+    .painel-emoticons{display:none;position:absolute;bottom:62px;left:14px;background:#fff;border:1px solid #b5d5eb;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:8px;gap:6px;z-index:200}
+    .painel-emoticons.aberto{display:flex}
+    .btn-emoji-item{background:none;border:none;font-size:20px;cursor:pointer;padding:4px 6px;border-radius:6px}
+    .btn-emoji-item:hover{background:#e6f4fc}
+    .area-digitar{display:flex;align-items:center;padding:12px;border-top:1px solid #ddd;background:#fff;gap:8px}
+    .btn-abrir-emoji{width:36px;height:36px;border-radius:50%;border:1px solid #ccc;background:#f7fbfe;font-size:18px;cursor:pointer}
+    .area-digitar input{flex:1;padding:10px 15px;border:1px solid #ccc;border-radius:20px;outline:none}
+    .area-digitar input:disabled,.btn-enviar:disabled,.btn-abrir-emoji:disabled{background:#f5f5f5;color:#888;cursor:not-allowed}
+    .btn-enviar{background:#00aff0;color:#fff;border:none;padding:10px 20px;border-radius:20px;cursor:pointer;font-weight:700}
+    .popup-notificacao{display:none;position:fixed;bottom:18px;right:18px;width:310px;background:#fff;border:1px solid #d48800;box-shadow:0 5px 18px rgba(0,0,0,.3);z-index:999}
+    .popup-notificacao.visivel{display:block}
+    .notif-topo-laranja{background:#ff9900;padding:6px 10px;display:flex;justify-content:space-between;align-items:center}
+    .btn-fechar-notif{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.5);border:none;color:#cc7a00;font-weight:700;font-size:12px;cursor:pointer}
+    .notif-item{padding:10px 12px;border-bottom:1px solid #eee;cursor:pointer;color:#222}
+    .notif-item:hover,.notif-item.destaque-azul{background:#0078b8;color:#fff}
+    .notif-item-texto strong{display:block;font-size:13px}
+    .notif-item-texto small{display:block;font-size:12px;color:#666}
+    .notif-rodape{padding:8px;text-align:center;background:#fafafa}
+    .btn-ver-todas{background:#ff9900;color:#fff;border:none;padding:5px 16px;border-radius:14px;font-size:12px;font-weight:700;cursor:pointer}
+    .janela-chamada-recebida{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:340px;background:linear-gradient(180deg,#00aff0 0%,#0078b8 100%);color:#fff;border-radius:16px;box-shadow:0 12px 35px rgba(0,0,0,.4);padding:25px;text-align:center;z-index:1000}
+    .janela-chamada-recebida.tocando{display:block}
+    .avatar-chamada-grande{width:76px;height:76px;background:rgba(255,255,255,.25);border:3px solid #fff;border-radius:50%;margin:0 auto 12px;display:flex;justify-content:center;align-items:center}
+    .botoes-atender-recusar{display:flex;justify-content:center;gap:28px;margin-top:22px}
+    .btn-circular-call{width:54px;height:54px;border-radius:50%;border:none;color:#fff;cursor:pointer;display:flex;justify-content:center;align-items:center;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+  </style>
+</head>
+<body onclick="fecharMenusGlobais(event)">
+  <audio id="audioToqueOriginal" src="toque_sky.mp3" loop></audio>
+
+  <div class="tela-login" id="telaLogin">
+    <div style="background:#fff;border-radius:50%;padding:8px;box-shadow:0 4px 12px rgba(0,0,0,.15)">
+      <svg width="78" height="78" viewBox="0 0 100 100">
+        <circle cx="31" cy="31" r="24" fill="#00aff0"/><circle cx="69" cy="69" r="24" fill="#00aff0"/><circle cx="50" cy="50" r="42" fill="#00aff0"/>
+        <path d="M51 24 C36 24,28 31,28 40 C28 50,37 53,49 55 C58 57,61 59,61 63 C61 67,56 69,49 69 C41 69,37 66,35 62 C34 59,27 61,28 66 C30 74,38 78,50 78 C65 78,73 71,73 61 C73 51,64 48,51 45 C42 43,40 41,40 38 C40 34,44 32,50 32 C56 32,60 35,62 38 C63 41,70 39,69 34 C67 27,60 24,51 24 Z" fill="white"/>
+      </svg>
+    </div>
+    <p style="margin:10px 0 0;font-size:15px;font-weight:600" id="subtituloLogin">Entre com o seu Nome Sky</p>
+    <div class="caixa-form-login">
+      <div class="erro-login" id="msgErroLogin">Nome Sky ou senha incorretos.</div>
+      <div id="campoApelidoCadastro" style="display:none">
+        <label for="inputApelido">Apelido (Nome que aparece para seus amigos)</label>
+        <input type="text" id="inputApelido" placeholder="Ex: Enzo" onkeypress="if(event.key==='Enter') processarLogin()">
+      </div>
+      <label for="inputUsuario">Nome Sky</label>
+      <input type="text" id="inputUsuario" placeholder="Ex: enzo_sky" onkeypress="if(event.key==='Enter') processarLogin()">
+      <label for="inputSenha">Senha</label>
+      <input type="password" id="inputSenha" placeholder="Digite sua senha" onkeypress="if(event.key==='Enter') processarLogin()">
+      <button type="button" class="btn-entrar-sky" id="btnAcaoLogin" onclick="processarLogin()">Entrar</button>
+      <div class="link-alternar-login" id="linkAlternarModo" onclick="alternarModoLogin()">Não tem um Nome Sky? Criar uma conta</div>
+    </div>
+  </div>
+
+  <div class="app-sky" id="appSky">
+    <div class="barra-menu-windows">
+      <div class="item-menu-win" onclick="toggleMenuWin(this,event)">Sky
+        <div class="dropdown-win">
+          <div class="opcao-win" onclick="mudarStatus('Online')">Status: Online</div>
+          <div class="opcao-win" onclick="mudarStatus('Ausente')">Status: Ausente</div>
+          <div class="opcao-win" onclick="mudarStatus('Não Incomodar')">Status: Não Incomodar</div>
+          <div class="opcao-win" onclick="mudarStatus('Invisível')">Status: Invisível</div>
+          <div class="divisor-win"></div>
+          <div class="opcao-win" onclick="sairDoSky()">Sair da conta</div>
+        </div>
+      </div>
+      <div class="item-menu-win" onclick="toggleMenuWin(this,event)">Contatos
+        <div class="dropdown-win">
+          <div class="opcao-win" onclick="document.getElementById('campoBusca').focus()">Adicionar contato...</div>
+          <div class="opcao-win" onclick="mostrarNotificacao()">Ver notificações</div>
+        </div>
+      </div>
+      <div class="item-menu-win" onclick="toggleMenuWin(this,event)">Conversa
+        <div class="dropdown-win">
+          <div class="opcao-win" onclick="limparChatAtual()">Limpar histórico do chat</div>
+          <div class="opcao-win" onclick="togglePainelEmoticons(event)">Inserir emoticon 😊</div>
+        </div>
+      </div>
+      <div class="item-menu-win" onclick="toggleMenuWin(this,event)">Chamada
+        <div class="dropdown-win">
+          <div class="opcao-win" onclick="ligarParaEcho()">Ligar para Echo (Teste)</div>
+          <div class="opcao-win" onclick="simularChamadaRecebida()">Simular chamada recebida</div>
+        </div>
+      </div>
+      <div class="item-menu-win" onclick="toggleMenuWin(this,event)">Ajuda
+        <div class="dropdown-win">
+          <div class="opcao-win" onclick="alert('Sky Mensageiro v1.0 (Edição Clássica P2P)')">Sobre o Sky</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="corpo-sky">
+      <div class="barra-lateral">
+        <div class="topo-marca-sky">
+          <div class="marca-esquerda">
+            <div style="background:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center">
+              <svg width="26" height="26" viewBox="0 0 100 100">
+                <circle cx="31" cy="31" r="24" fill="#00aff0"/><circle cx="69" cy="69" r="24" fill="#00aff0"/><circle cx="50" cy="50" r="42" fill="#00aff0"/>
+                <path d="M51 24 C36 24,28 31,28 40 C28 50,37 53,49 55 C58 57,61 59,61 63 C61 67,56 69,49 69 C41 69,37 66,35 62 C34 59,27 61,28 66 C30 74,38 78,50 78 C65 78,73 71,73 61 C73 51,64 48,51 45 C42 43,40 41,40 38 C40 34,44 32,50 32 C56 32,60 35,62 38 C63 41,70 39,69 34 C67 27,60 24,51 24 Z" fill="white"/>
+              </svg>
+            </div>
+            <span>sky</span>
+          </div>
+          <div class="botoes-teste-topo">
+            <button type="button" class="btn-simular" onclick="simularChamadaRecebida()">📞 Ligação</button>
+            <button type="button" class="btn-simular" onclick="mostrarNotificacao()">🔔</button>
+          </div>
+        </div>
+
+        <div class="perfil-usuario" id="areaPerfil" onclick="alternarMenuStatus()">
+          <div class="avatar-container">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg>
+            <div class="bolinha-status" id="bolinhaPrincipal" style="background:#7fba00">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="4"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+          </div>
+          <div class="info-perfil">
+            <h4 id="nomeUsuarioLogado">Enzo</h4>
+            <span id="textoStatusAtual">Online</span>
+          </div>
+        </div>
+
+        <div class="menu-status" id="menuStatus">
+          <div class="opcao-status selecionado" id="opt-Online" onclick="mudarStatus('Online')"><div class="icone-mini" style="background:#7fba00"></div><span>Online</span></div>
+          <div class="opcao-status" id="opt-Ausente" onclick="mudarStatus('Ausente')"><div class="icone-mini" style="background:#f3c200"></div><span>Ausente</span></div>
+          <div class="opcao-status" id="opt-Não Incomodar" onclick="mudarStatus('Não Incomodar')"><div class="icone-mini" style="background:#e81123"></div><span>Não Incomodar</span></div>
+          <div class="opcao-status" id="opt-Invisível" onclick="mudarStatus('Invisível')"><div class="icone-mini" style="background:#fff;border:2px solid #7fba00"></div><span>Invisível</span></div>
+          <div class="opcao-status" id="opt-Offline" onclick="mudarStatus('Offline')"><div class="icone-mini" style="background:#fff;border:2px solid #999"></div><span>Offline</span></div>
+          <div style="border-top:1px solid #ddd;margin:4px 0"></div>
+          <div class="opcao-status" onclick="sairDoSky()"><span style="color:#e81123;font-weight:600">Sair da conta</span></div>
+        </div>
+
+        <div class="caixa-busca">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00aff0" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="campoBusca" placeholder="Buscar" oninput="buscarUsuario()">
+        </div>
+        <div id="areaResultados"></div>
+
+        <div class="lista-amigos" id="listaAmigos">
+          <div class="amigo" id="itemEcho" data-contato="Echo / Sound Test Service" onclick="selecionarAmigo('Echo / Sound Test Service',this)">
+            <div class="avatar-contato-mini">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+              <div class="check-mini"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="4"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+            <div class="texto-contato">
+              <strong>Echo / Sound Test Service</strong>
+              <small class="subtitulo-lista" data-padrao="Test your microphone and speakers...">Test your microphone and speakers...</small>
+            </div>
+            <div class="gancho-lado-contato">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#0078b8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="area-chat">
+        <div class="topo-chat">
+          <div class="info-topo-contato">
+            <h3 id="nomeContatoAtual">Sky</h3>
+            <p id="subtituloContato"></p>
+          </div>
+          <button type="button" class="btn-chamada" id="btnChamada" onclick="alternarChamada()" title="Ligar">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="white"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </button>
+        </div>
+
+        <div class="painel-chamada" id="painelChamada">
+          <div class="selo-p2p" id="seloP2P">REDE P2P • HANDSHAKE</div>
+          <div class="visual-p2p">
+            <div class="no-p2p"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg></div>
+            <div class="pontos-p2p">
+              <div class="ponto-rede" id="ponto1"></div>
+              <div class="ponto-rede" id="ponto2"></div>
+              <div class="ponto-rede" id="ponto3"></div>
+            </div>
+            <div class="no-p2p"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
+          </div>
+          <div style="font-size:16px;font-weight:700" id="tituloPainelChamada">Echo / Sound Test Service</div>
+          <div id="statusAudioTexto" style="font-size:13px;color:#7fdbff;margin-top:4px">Conectando via P2P...</div>
+          <div id="cronometroChamada" style="font-size:15px;font-weight:700;margin-top:6px;display:none">00:00</div>
+        </div>
+
+        <div id="mensagens">
+          <div class="tela-inicial">
+            <h3>Bem-vindo ao Sky!</h3>
+            <p>Clique em <b>Echo / Sound Test Service</b> na esquerda ou busque por <b>ana_sky</b> para conversar!</p>
+          </div>
+        </div>
+
+        <div class="indicador-digitando" id="indicadorDigitando"></div>
+
+        <div class="painel-emoticons" id="painelEmoticons">
+          <button type="button" class="btn-emoji-item" onclick="inserirEmoji('😊')">😊</button>
+          <button type="button" class="btn-emoji-item" onclick="inserirEmoji('😄')">😄</button>
+          <button type="button" class="btn-emoji-item" onclick="inserirEmoji('😉')">😉</button>
+          <button type="button" class="btn-emoji-item" onclick="inserirEmoji('😎')">😎</button>
+          <button type="button" class="btn-emoji-item" onclick="inserirEmoji('❤️')">❤️</button>
+          <button type="button" class="btn-emoji-item" onclick="inserirEmoji('😢')">😢</button>
+          <button type="button" class="btn-emoji-item" onclick="inserirEmoji('👍')">👍</button>
+          <button type="button" class="btn-emoji-item" onclick="inserirEmoji('🎉')">🎉</button>
+        </div>
+
+        <div class="area-digitar">
+          <button type="button" class="btn-abrir-emoji" id="btnAbrirEmoji" onclick="togglePainelEmoticons(event)" disabled>😊</button>
+          <input type="text" id="caixaTexto" placeholder="Selecione um contato primeiro..." disabled onkeypress="if(event.key==='Enter') enviar()">
+          <button type="button" class="btn-enviar" id="btnEnviar" onclick="enviar()" disabled>Enviar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="janela-chamada-recebida" id="janelaChamadaRecebida">
+    <div class="avatar-chamada-grande"><svg width="42" height="42" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg></div>
+    <h3 style="margin:0;font-size:20px">Chamada no Sky</h3>
+    <p style="margin:6px 0 0;font-size:14px;opacity:.9">Chamada de voz P2P recebida...</p>
+    <div class="botoes-atender-recusar">
+      <button type="button" class="btn-circular-call" style="background:#2ecc71" onclick="pararToqueChamada()">✔</button>
+      <button type="button" class="btn-circular-call" style="background:#e81123" onclick="pararToqueChamada()">✖</button>
+    </div>
+  </div>
+
+  <div class="popup-notificacao" id="popupNotificacao">
+    <div class="notif-topo-laranja">
+      <strong style="color:#fff;font-size:14px">sky</strong>
+      <button type="button" class="btn-fechar-notif" onclick="fecharNotificacao()">×</button>
+    </div>
+    <div class="notif-item" onclick="fecharNotificacao()"><div class="notif-item-texto"><strong>GRUPO SKY</strong></div></div>
+    <div class="notif-item" onclick="fecharNotificacao()"><div class="notif-item-texto"><strong>User</strong><small>Enviou uma solicitação de contato</small></div></div>
+    <div class="notif-item destaque-azul" onclick="fecharNotificacao()"><div class="notif-item-texto"><strong>Nova mensagem no Sky</strong><small style="color:#eee">Clique para abrir a conversa</small></div></div>
+    <div class="notif-rodape"><button type="button" class="btn-ver-todas" onclick="fecharNotificacao()">Ver todas novas conversas</button></div>
+  </div>
+
+  <script>
+    var contasSky = {
+      "enzo_sky": { apelido: "Enzo", nomeSky: "enzo_sky", senha: "123" },
+      "ana_sky": { apelido: "Ana", nomeSky: "ana_sky", senha: "123" }
+    };
+    try {
+      var salvas = JSON.parse(localStorage.getItem("contasSky"));
+      if (salvas) { for (var k in salvas) { contasSky[k] = salvas[k]; } }
+    } catch (e) {}
+
+    var modoCadastro = false;
+    var usuarioLogadoAtual = "";
+    var contatosAdicionados = ["Echo / Sound Test Service"];
+    var contatoAtual = "";
+    var historico = { "Echo / Sound Test Service": "" };
+    var emChamada = false;
+    var segundosChamada = 0;
+    var timerChamada = null;
+    var timerConexaoP2P = null;
+    var timerFase2P2P = null;
+    var intervaloToque = null;
+    var timerLimiteChamada = null;
+
+    function tocarArquivoZedge(nomeBase, freq1, freq2) {
+      var audio1 = new Audio(nomeBase + ".mp3");
+      audio1.play().catch(function() {
+        var audio2 = new Audio(nomeBase + ".mp3.mp3");
+        audio2.play().catch(function() {
+          tocarBipeReserva(freq1, freq2);
+        });
+      });
+    }
+
+    function tocarBipeReserva(f1, f2) {
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        var agora = ctx.currentTime;
+        [[f1, f2, 0, .14], [f2, f2 * 1.25, .11, .17]].forEach(function(b) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.setValueAtTime(b[0], agora + b[2]);
+          o.frequency.exponentialRampToValueAtTime(b[1], agora + b[2] + 0.09);
+          g.gain.setValueAtTime(0.2, agora + b[2]);
+          g.gain.exponentialRampToValueAtTime(0.001, agora + b[2] + b[3]);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(agora + b[2]); o.stop(agora + b[2] + b[3]);
+        });
+      } catch (e) {}
+    }
+
+    function salvarContas() {
+      try { localStorage.setItem("contasSky", JSON.stringify(contasSky)); } catch (e) {}
+    }
+
+    function toggleMenuWin(el, e) {
+      e.stopPropagation();
+      var aberto = el.classList.contains("aberto");
+      document.querySelectorAll(".item-menu-win").forEach(function(m) { m.classList.remove("aberto"); });
+      if (!aberto) el.classList.add("aberto");
+    }
+
+    function limparChatAtual() {
+      if (!contatoAtual) return;
+      historico[contatoAtual] = "";
+      document.getElementById("mensagens").innerHTML = "";
+    }
+
+    function ligarParaEcho() {
+      selecionarAmigo("Echo / Sound Test Service", document.getElementById("itemEcho"));
+      if (!emChamada) alternarChamada();
+    }
+
+    function togglePainelEmoticons(e) {
+      e.stopPropagation();
+      if (!contatoAtual || contatoAtual === "Echo / Sound Test Service") return;
+      document.getElementById("painelEmoticons").classList.toggle("aberto");
+    }
+
+    function inserirEmoji(em) {
+      var c = document.getElementById("caixaTexto");
+      c.value += em;
+      c.focus();
+      document.getElementById("painelEmoticons").classList.remove("aberto");
+    }
+
+    function fecharMenusGlobais(e) {
+      document.querySelectorAll(".item-menu-win").forEach(function(m) { m.classList.remove("aberto"); });
+      var p = document.getElementById("painelEmoticons");
+      var b = document.getElementById("btnAbrirEmoji");
+      if (p && !p.contains(e.target) && b && !b.contains(e.target)) p.classList.remove("aberto");
+      var pf = document.getElementById("areaPerfil");
+      var ms = document.getElementById("menuStatus");
+      if (pf && !pf.contains(e.target) && ms && !ms.contains(e.target)) ms.classList.remove("aberto");
+    }
+
+    function alternarModoLogin() {
+      modoCadastro = !modoCadastro;
+      document.getElementById("msgErroLogin").style.display = "none";
+      document.getElementById("subtituloLogin").innerText = modoCadastro ? "Criar sua conta no Sky" : "Entre com o seu Nome Sky";
+      document.getElementById("campoApelidoCadastro").style.display = modoCadastro ? "block" : "none";
+      document.getElementById("btnAcaoLogin").innerText = modoCadastro ? "Criar conta e Entrar" : "Entrar";
+      document.getElementById("linkAlternarModo").innerText = modoCadastro ? "Já tenho um Nome Sky. Voltar para Entrar" : "Não tem um Nome Sky? Criar uma conta";
+    }
+
+    function processarLogin() {
+      var apelido = document.getElementById("inputApelido").value.trim();
+      var nomeSky = document.getElementById("inputUsuario").value.trim();
+      var senha = document.getElementById("inputSenha").value.trim();
+      var erroEl = document.getElementById("msgErroLogin");
+
+      if (modoCadastro) {
+        if (!apelido || !nomeSky || !senha) {
+          erroEl.innerText = "Preencha o Apelido, o Nome Sky e a senha.";
+          erroEl.style.display = "block";
+          return;
+        }
+        var chave = nomeSky.toLowerCase();
+        if (contasSky[chave]) {
+          erroEl.innerText = "Esse Nome Sky já está em uso. Escolha outro!";
+          erroEl.style.display = "block";
+          return;
+        }
+        contasSky[chave] = { apelido: apelido, nomeSky: nomeSky, senha: senha };
+        salvarContas();
+        entrarNoSky(apelido, chave);
+      } else {
+        if (!nomeSky || !senha) {
+          erroEl.innerText = "Preencha seu Nome Sky e sua senha.";
+          erroEl.style.display = "block";
+          return;
+        }
+        var chave = nomeSky.toLowerCase();
+        if (!contasSky[chave]) {
+          erroEl.innerText = "Conta não encontrada! Clique em 'Criar uma conta' abaixo.";
+          erroEl.style.display = "block";
+          return;
+        }
+        if (contasSky[chave].senha !== senha) {
+          erroEl.innerText = "Senha incorreta. Tente novamente.";
+          erroEl.style.display = "block";
+          return;
+        }
+        var nomeExibir = contasSky[chave].apelido || contasSky[chave].nomeSky || contasSky[chave].nomeExibicao;
+        entrarNoSky(nomeExibir, chave);
+      }
+    }
+
+    function entrarNoSky(apelidoExibir, chaveLogin) {
+      usuarioLogadoAtual = chaveLogin;
+      document.getElementById("nomeUsuarioLogado").innerText = apelidoExibir;
+      document.getElementById("telaLogin").style.display = "none";
+      document.getElementById("appSky").classList.add("logado");
+      document.getElementById("msgErroLogin").style.display = "none";
+      document.getElementById("inputSenha").value = "";
+      tocarArquivoZedge("som_login", 360, 580);
+    }
+
+    function sairDoSky() {
+      tocarArquivoZedge("som_logoff", 580, 320);
+      document.getElementById("menuStatus").classList.remove("aberto");
+      document.getElementById("appSky").classList.remove("logado");
+      document.getElementById("telaLogin").style.display = "flex";
+    }
+
+    function horaAtual() {
+      var a = new Date();
+      return a.getHours().toString().padStart(2, '0') + ":" + a.getMinutes().toString().padStart(2, '0');
+    }
+
+    function tocarMelodiaChamada() {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var agora = ctx.currentTime;
+      var notas = [[392,0,.14],[440,.14,.14],[523.25,.28,.16],[659.25,.44,.22],[587.33,.68,.16],[523.25,.86,.16],[659.25,1.04,.28]];
+      notas.forEach(function(n) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.setValueAtTime(n[0], agora + n[1]);
+        g.gain.setValueAtTime(0.22, agora + n[1]);
+        g.gain.exponentialRampToValueAtTime(0.001, agora + n[1] + n[2]);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(agora + n[1]); o.stop(agora + n[1] + n[2]);
+      });
+    }
+
+    function simularChamadaRecebida() {
+      document.getElementById("janelaChamadaRecebida").classList.add("tocando");
+      var audio = document.getElementById("audioToqueOriginal");
+      audio.loop = true;
+      audio.play().catch(function() {
+        tocarMelodiaChamada();
+        intervaloToque = setInterval(tocarMelodiaChamada, 2200);
+      });
+      clearTimeout(timerLimiteChamada);
+      timerLimiteChamada = setTimeout(function() {
+        pararToqueChamada();
+        alert("Chamada perdida no Sky às " + horaAtual());
+      }, 35000);
+    }
+
+    function pararToqueChamada() {
+      document.getElementById("janelaChamadaRecebida").classList.remove("tocando");
+      var audio = document.getElementById("audioToqueOriginal");
+      audio.pause(); audio.currentTime = 0;
+      clearInterval(intervaloToque);
+      clearTimeout(timerLimiteChamada);
+      tocarArquivoZedge("som_desligar", 420, 260);
+    }
+
+    function mostrarNotificacao() {
+      document.getElementById("popupNotificacao").classList.add("visivel");
+      tocarArquivoZedge("som_mensagem", 320, 680);
+    }
+
+    function fecharNotificacao() {
+      document.getElementById("popupNotificacao").classList.remove("visivel");
+    }
+
+    function falarMensagemTeste() {
+      window.speechSynthesis.cancel();
+      var fala = new SpeechSynthesisUtterance("Olá! Bem-vindo ao serviço de teste de chamada do Sky. Após o sinal, grave uma mensagem por até dez segundos.");
+      fala.lang = "pt-BR";
+      fala.onend = function() {
+        if (emChamada) document.getElementById("statusAudioTexto").innerText = "Bipe! Fale no microfone agora...";
+      };
+      window.speechSynthesis.speak(fala);
+    }
+
+    function animarGanchoNoContato(nomeContato) {
+      var cards = document.querySelectorAll(".amigo");
+      cards.forEach(function(card) {
+        if (card.getAttribute("data-contato") === nomeContato) {
+          var gancho = card.querySelector(".gancho-lado-contato");
+          var sub = card.querySelector(".subtitulo-lista");
+          if (sub) sub.innerText = "Chamada finalizada";
+          if (gancho) {
+            gancho.classList.remove("ativo");
+            void gancho.offsetWidth;
+            gancho.classList.add("ativo");
+            setTimeout(function() {
+              gancho.classList.remove("ativo");
+              if (sub) sub.innerText = sub.getAttribute("data-padrao");
+            }, 4000);
+          }
+        }
+      });
+    }
+
+    function alternarChamada() {
+      if (!contatoAtual) return;
+      var btn = document.getElementById("btnChamada");
+      var painel = document.getElementById("painelChamada");
+      var area = document.getElementById("mensagens");
+      var selo = document.getElementById("seloP2P");
+      var statusTxt = document.getElementById("statusAudioTexto");
+      var cronometro = document.getElementById("cronometroChamada");
+      var pontos = [document.getElementById("ponto1"), document.getElementById("ponto2"), document.getElementById("ponto3")];
+
+      var iconeLigando = '<span>📞</span>';
+      var iconeDesligado = '<span style="display:inline-block;transform:rotate(135deg)">📞</span>';
+
+      if (!emChamada) {
+        emChamada = true;
+        segundosChamada = 0;
+        btn.classList.add("em-ligacao");
+        btn.title = "Desligar";
+        painel.classList.add("ativa");
+
+        document.getElementById("tituloPainelChamada").innerText = contatoAtual;
+        selo.className = "selo-p2p";
+        selo.innerText = "REDE P2P • BUSCANDO NÓ";
+        statusTxt.innerText = "Conectando via P2P...";
+        cronometro.style.display = "none";
+        cronometro.innerText = "00:00";
+        pontos.forEach(function(p) { p.classList.remove("conectado"); });
+
+        tocarArquivoZedge("som_discando", 440, 550);
+        area.innerHTML += '<div class="registro-chamada"><div class="registro-chamada-esq">' + iconeLigando + '<span>Chamada para <b>' + contatoAtual + '</b></span></div><span style="color:#888">' + horaAtual() + '</span></div>';
+        historico[contatoAtual] = area.innerHTML;
+        area.scrollTop = area.scrollHeight;
+
+        timerFase2P2P = setTimeout(function() {
+          if (!emChamada) return;
+          selo.innerText = "REDE P2P • TÚNEL CRIPTOGRAFADO";
+          statusTxt.innerText = "Estabelecendo conexão direta P2P...";
+        }, 1000);
+
+        timerConexaoP2P = setTimeout(function() {
+          if (!emChamada) return;
+          selo.className = "selo-p2p ok";
+          selo.innerText = "CONECTADO • P2P DIRETO";
+          pontos.forEach(function(p) { p.classList.add("conectado"); });
+          statusTxt.innerText = contatoAtual === "Echo / Sound Test Service"
+            ? "Olá, bem-vindo ao serviço de teste de chamada do Sky!"
+            : "Chamada de voz P2P ativa";
+          cronometro.style.display = "block";
+
+          tocarArquivoZedge("som_conectada", 520, 780);
+
+          if (contatoAtual === "Echo / Sound Test Service") {
+            setTimeout(falarMensagemTeste, 600);
+          }
+
+          timerChamada = setInterval(function() {
+            segundosChamada++;
+            var m = Math.floor(segundosChamada / 60).toString().padStart(2, '0');
+            var s = (segundosChamada % 60).toString().padStart(2, '0');
+            cronometro.innerText = m + ":" + s;
+          }, 1000);
+        }, 2200);
+
+      } else {
+        emChamada = false;
+        window.speechSynthesis.cancel();
+        clearTimeout(timerFase2P2P);
+        clearTimeout(timerConexaoP2P);
+        clearInterval(timerChamada);
+        btn.classList.remove("em-ligacao");
+        btn.title = "Ligar";
+        painel.classList.remove("ativa");
+
+        tocarArquivoZedge("som_desligar", 420, 260);
+        animarGanchoNoContato(contatoAtual);
+
+        var m = Math.floor(segundosChamada / 60).toString().padStart(2, '0');
+        var s = (segundosChamada % 60).toString().padStart(2, '0');
+        area.innerHTML += '<div class="registro-chamada"><div class="registro-chamada-esq">' + iconeDesligado + '<span>Chamada terminada, duração <b>' + m + ':' + s + '</b></span></div><span style="color:#888">' + horaAtual() + '</span></div>';
+        historico[contatoAtual] = area.innerHTML;
+        area.scrollTop = area.scrollHeight;
+      }
+    }
+
+    function alternarMenuStatus() {
+      document.getElementById("menuStatus").classList.toggle("aberto");
+    }
+
+    function mudarStatus(st) {
+      document.getElementById("textoStatusAtual").innerText = st;
+      var b = document.getElementById("bolinhaPrincipal");
+      document.querySelectorAll(".opcao-status").forEach(function(el) { el.classList.remove("selecionado"); });
+      document.getElementById("opt-" + st).classList.add("selecionado");
+      b.style.background = st === "Online" ? "#7fba00" : st === "Ausente" ? "#f3c200" : st === "Não Incomodar" ? "#e81123" : "#fff";
+      b.style.border = st === "Invisível" ? "2px solid #7fba00" : st === "Offline" ? "2px solid #999" : "2px solid #fff";
+      document.getElementById("menuStatus").classList.remove("aberto");
+    }
+
+    function buscarUsuario() {
+      var dig = document.getElementById("campoBusca").value;
+      var termo = dig.trim().toLowerCase();
+      var res = document.getElementById("areaResultados");
+      if (!termo) { res.innerHTML = ""; return; }
+
+      var enc = Object.entries(contasSky).filter(function(par) {
+        var k = par[0];
+        var d = par[1];
+        return k !== usuarioLogadoAtual && ((d.apelido || d.nomeExibicao || "").toLowerCase().indexOf(termo) !== -1 || (d.nomeSky || k).toLowerCase().indexOf(termo) !== -1);
+      });
+
+      if (!enc.length) {
+        res.innerHTML = '<div class="resultado-busca">Nenhum resultado para <b>' + dig + '</b></div>';
+      } else {
+        res.innerHTML = "";
+        enc.forEach(function(par) {
+          var k = par[0];
+          var d = par[1];
+          var nm = d.apelido || d.nomeSky || d.nomeExibicao;
+          var ja = contatosAdicionados.indexOf(nm) !== -1;
+          res.innerHTML += '<div class="card-encontrado"><div><b>' + nm + '</b><br><small>@' + (d.nomeSky || k) + '</small></div>' + (ja ? '<small style="color:green">Adicionado</small>' : '<button class="btn-add-pequeno" onclick="confirmarAdicao(\'' + nm + '\')">+ Adicionar</button>') + '</div>';
+        });
+      }
+    }
+
+    function confirmarAdicao(u) {
+      contatosAdicionados.push(u);
+      historico[u] = "";
+      document.getElementById("campoBusca").value = "";
+      document.getElementById("areaResultados").innerHTML = "";
+      var svgTel = '<span>📞</span>';
+      document.getElementById("listaAmigos").innerHTML += '<div class="amigo" data-contato="' + u + '" onclick="selecionarAmigo(\'' + u + '\',this)"><div class="avatar-contato-mini">👤</div><div class="texto-contato"><strong>' + u + '</strong><small class="subtitulo-lista" data-padrao="Online">Online</small></div><div class="gancho-lado-contato">' + svgTel + '</div></div>';
+    }
+
+    function selecionarAmigo(nome, el) {
+      contatoAtual = nome;
+      document.getElementById("nomeContatoAtual").innerText = nome;
+      document.getElementById("btnChamada").style.display = "flex";
+      document.getElementById("indicadorDigitando").style.display = "none";
+      var cx = document.getElementById("caixaTexto");
+      var bt = document.getElementById("btnEnviar");
+      var em = document.getElementById("btnAbrirEmoji");
+      var isEcho = nome === "Echo / Sound Test Service";
+      document.getElementById("subtituloContato").innerText = isEcho ? "Test your microphone and speakers - call me!" : "Online";
+      cx.disabled = isEcho; bt.disabled = isEcho; em.disabled = isEcho;
+      cx.placeholder = isEcho ? "Chat indisponível." : "Digite sua mensagem para " + nome + "...";
+      document.querySelectorAll(".amigo").forEach(function(a) { a.classList.remove("ativo"); });
+      if (el) el.classList.add("ativo");
+      document.getElementById("mensagens").innerHTML = historico[nome] || "";
+    }
+
+    function gerarRespostaAmigo(txt) {
+      var m = txt.toLowerCase();
+      if (m.indexOf("oi") !== -1 || m.indexOf("olá") !== -1 || m.indexOf("ola") !== -1) return "Oi! Tudo bem por aí? 😄";
+      if (m.indexOf("tudo bem") !== -1) return "Tudo ótimo! Que bom te ver online no Sky! 👍";
+      if (m.indexOf("ligar") !== -1 || m.indexOf("chamada") !== -1) return "Bora! Clica no botão de ligação ali em cima 📞";
+      var r = ["Legal demais! 😊", "Concordo com você! 👍", "Hahaha boa! 😄", "O Sky clássico ficou muito bom né? 🎉", "Show de bola! 😎"];
+      return r[Math.floor(Math.random() * r.length)];
+    }
+
+    function enviar() {
+      if (!contatoAtual || contatoAtual === "Echo / Sound Test Service") return;
+      var cx = document.getElementById("caixaTexto");
+      var txt = cx.value;
+      if (!txt.trim()) return;
+      var dest = contatoAtual;
+      var area = document.getElementById("mensagens");
+      area.innerHTML += '<div class="balao-eu">' + txt + '</div>';
+      historico[dest] = area.innerHTML;
+      cx.value = "";
+      area.scrollTop = area.scrollHeight;
+
+      var ind = document.getElementById("indicadorDigitando");
+      ind.innerText = dest + " está digitando...";
+      ind.style.display = "block";
+      setTimeout(function() {
+        ind.style.display = "none";
+        historico[dest] += '<div class="balao-amigo"><small>' + dest + ' • ' + horaAtual() + '</small>' + gerarRespostaAmigo(txt) + '</div>';
+        if (contatoAtual === dest) {
+          area.innerHTML = historico[dest];
+          area.scrollTop = area.scrollHeight;
+        }
+        tocarArquivoZedge("som_mensagem", 320, 680);
+      }, 1400);
+    }
+  </script>
+</body>
+</html>
